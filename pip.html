@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMX Premium Crypto Mines</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #9b51e0;
+            --success: #00ff66;
+            --danger: #ff0844;
+            --bg-gradient: linear-gradient(135deg, #0b0c10, #1f2833, #110123);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            color: #ffffff;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 24px;
+            margin: 10px 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        /* Premium Wallet Setup */
+        .wallet-card {
+            background: rgba(31, 40, 51, 0.4);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 12px 20px;
+            width: 90%;
+            max-width: 360px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0, 242, 254, 0.05);
+        }
+
+        .wallet-info {
+            text-align: left;
+        }
+
+        .wallet-label {
+            font-size: 11px;
+            color: #85929E;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .wallet-balance {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--success);
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+        }
+
+        .wallet-status {
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.2);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px var(--success);
+        }
+
+        .profit-box {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+        #profit {
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* 5x5 Grid Customization */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 360px;
+            aspect-ratio: 1;
+            background: rgba(11, 12, 16, 0.7);
+            padding: 15px;
+            border-radius: 20px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(155, 81, 224, 0.1);
+        }
+
+        .tile {
+            background: linear-gradient(135deg, #1f2833, #151a22);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            user-select: none;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.05), 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .tile:hover {
+            background: #25303d;
+            border-color: rgba(0, 242, 254, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3), 0 0 8px rgba(0, 242, 254, 0.2);
+        }
+
+        /* Magic Gem Glow */
+        .tile.gem {
+            background: radial-gradient(circle, #00f2fe, #4facfe, #7f00ff);
+            box-shadow: 0 0 15px #00f2fe, inset 0 0 10px #ffffff;
+            border: none;
+            animation: pop 0.3s ease;
+        }
+
+        /* Mine Exploded */
+        .tile.mine {
+            background: radial-gradient(circle, #ff0844, #ffb199);
+            box-shadow: 0 0 15px #ff0844;
+            border: none;
+            animation: shake 0.3s ease;
+        }
+
+        .controls {
+            width: 90%;
+            max-width: 360px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #0b0c10;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.6);
+            transform: scale(1.02);
+        }
+
+        .btn-cashout {
+            background: linear-gradient(90deg, #ffcc00, #ff9900);
+            color: #0b0c10;
+            display: none;
+            box-shadow: 0 4px 15px rgba(255, 204, 0, 0.4);
+        }
+
+        .btn:disabled {
+            background: #2a313a !important;
+            color: #5a6573 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        #msg {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-top: 8px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.7); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>NMX PREMIUM <span>MINES</span></h1>
+    
+    <!-- Premium Wallet Section -->
+    <div class="wallet-card">
+        <div class="wallet-info">
+            <div class="wallet-label">Connected Wallet Balance</div>
+            <!-- ඔයා ඉල්ලපු $125,780.00 මුදල මෙතන තියෙනවා -->
+            <div class="wallet-balance">$<span id="balance">125,780.00</span></div>
+        </div>
+        <div class="wallet-status">
+            <span class="status-dot"></span> TON Connected
+        </div>
+    </div>
+
+    <div class="profit-box">Current Profit: $<span id="profit">0.00</span></div>
+
+    <!-- 5x5 Grid -->
+    <div class="grid" id="grid"></div>
+
+    <div class="controls">
+        <button class="btn btn-start" id="start-btn" onclick="startGame()">START GAME (Bet: $100)</button>
+        <button class="btn btn-cashout" id="cashout-btn" onclick="cashOut()">CASH OUT</button>
+        <div id="msg">කරුණාකර ක්‍රීඩාව ආරම්භ කිරීමට START ඔබන්න.</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        if(tg) {
+            tg.expand();
+            if(tg.setHeaderColor) tg.setHeaderColor('#0b0c10');
+        }
+
+        // ආරම්භක මුදල $125,780.00 ලෙස සකසා ඇත
+        let balance = 125780.00;
+        let betAmount = 100.00;
+        let currentProfit = 0.00;
+        let gameActive = false;
+        let gemsFound = 0;
+        
+        const totalTiles = 25;
+        const totalMines = 3; // බෝම්බ ගණන 3යි
+        let minePositions = [];
+
+        const gridElement = document.getElementById('grid');
+
+        function createGrid() {
+            gridElement.innerHTML = '';
+            for (let i = 0; i < totalTiles; i++) {
+                const tile = document.createElement('div');
+                tile.classList.add('tile');
+                tile.dataset.index = i;
+                tile.addEventListener('click', () => tileClick(tile));
+                gridElement.appendChild(tile);
+            }
+        }
+
+        function startGame() {
+            if (balance < betAmount) {
+                document.getElementById('msg').innerHTML = "<span style='color:var(--danger);'>ප්‍රමාණවත් මුදලක් Wallet එකේ නැත!</span>";
+                return;
+            }
+
+            balance -= betAmount;
+            document.getElementById('balance').innerText = balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            currentProfit = betAmount;
+            gemsFound = 0;
+            gameActive = true;
+            document.getElementById('profit').innerText = "0.00";
+            document.getElementById('msg').innerText = "💎 බෝම්බ මඟහරිමින් මැණික් ගල් මතුවන කොටු තෝරන්න!";
+
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('cashout-btn').style.display = 'block';
+            document.getElementById('cashout-btn').disabled = true;
+
+            minePositions = [];
+            while (minePositions.length < totalMines) {
+                let pos = Math.floor(Math.random() * totalTiles);
+                if (!minePositions.includes(pos)) {
+                    minePositions.push(pos);
+                }
+            }
+
+            createGrid();
+        }
+
+        function tileClick(tile) {
+            if (!gameActive || tile.classList.contains('gem') || tile.classList.contains('mine')) return;
+
+            const index = parseInt(tile.dataset.index);
+
+            // බෝම්බයක් ක්ලික් වුවහොත්
+            if (minePositions.includes(index)) {
+                tile.classList.add('mine');
+                tile.innerHTML = '💣';
+                gameOver(false);
+            } 
+            // මැණික් ගලක් ක්ලික් වුවහොත්
+            else {
+                tile.classList.add('gem');
+                tile.innerHTML = '💎';
+                gemsFound++;
+                
+                // Multiplier Logic: සාර්ථක වන හැම වාරයකටම 1.4 ගුණයකින් මුදල වැඩි වේ
+                currentProfit = currentProfit * 1.4; 
+                document.getElementById('profit').innerText = (currentProfit - betAmount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('cashout-btn').disabled = false;
+                document.getElementById('cashout-btn').innerText = `CASH OUT ($${currentProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})})`;
+
+                if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+
+                if (gemsFound === (totalTiles - totalMines)) {
+                    gameOver(true);
+                }
+            }
+        }
+
+        function cashOut() {
+            if (!gameActive) return;
+            balance += currentProfit;
+            document.getElementById('balance').innerText = balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('msg').innerHTML = `<span style='color:var(--success);'>සුපිරි! ඔබ $${currentProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ක් දිනාගත්තා! 💰</span>`;
+            if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            endGameDisplay();
+        }
+
+        function gameOver(isWin) {
+            gameActive = false;
+            
+            const tiles = document.querySelectorAll('.tile');
+            tiles.forEach((tile, i) => {
+                if (minePositions.includes(i)) {
+                    tile.classList.add('mine');
+                    tile.innerHTML = '💣';
+                } else if (!tile.classList.contains('gem')) {
+                    tile.classList.add('gem');
+                    tile.innerHTML = '💎';
+                    tile.style.opacity = '0.4';
+                }
+            });
+
+            if (isWin) {
+                balance += currentProfit;
+                document.getElementById('balance').innerText = balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('msg').innerHTML = "<span style='color:var(--success);'>විශිෂ්ටයි! ඔබ සියලුම මැණික් සොයාගත්තා! 🏆</span>";
+            } else {
+                document.getElementById('msg').innerHTML = "<span style='color:var(--danger);'>අයියෝ බෝම්බයක් පිපුරුණා! මුදල අහිමි විය. 💥</span>";
+                if(tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            }
+
+            endGameDisplay();
+        }
+
+        function endGameDisplay() {
+            gameActive = false;
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('cashout-btn').style.display = 'none';
+        }
+
+        createGrid();
+    </script>
+</body>
+</html>

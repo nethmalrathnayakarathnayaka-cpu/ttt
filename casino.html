@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NMX Crypto Casino</title>
+    <!-- Telegram WebApp Script එක සම්බන්ධ කිරීම -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f4068, #161616);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        h1 {
+            color: #00fff0;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 240, 0.5);
+        }
+
+        .balance-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        #balance {
+            color: #00ff66;
+            font-weight: bold;
+        }
+
+        .game-box {
+            background: rgba(22, 22, 40, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            background-color: #ffffff;
+            color: #111111;
+            border-radius: 15px;
+            font-size: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            transition: transform 0.5s ease;
+        }
+
+        .rolling {
+            animation: roll 0.5s infinite linear;
+        }
+
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .bet-options {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .bet-btn {
+            background: #1f4068;
+            color: white;
+            border: 2px solid #00fff0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 45%;
+            transition: 0.3s;
+        }
+
+        .bet-btn.active {
+            background: #00fff0;
+            color: #111111;
+            box-shadow: 0 0 15px #00fff0;
+        }
+
+        .roll-btn {
+            background: linear-gradient(90deg, #ff007f, #7f00ff);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(255, 0, 127, 0.4);
+            transition: 0.2s;
+        }
+
+        .roll-btn:active {
+            transform: scale(0.98);
+        }
+
+        #result-msg {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .win { color: #00ff66; }
+        .lose { color: #ff3333; }
+    </style>
+</head>
+<body>
+
+    <h1>NMX MINI CASINO</h1>
+    
+    <div class="balance-container">
+        Balance: <span id="balance">100.00</span> USDT
+    </div>
+
+    <div class="game-box">
+        <p>ඔබේ ඔට්ටුව තෝරන්න (Bet Size: 5 USDT)</p>
+        
+        <div class="bet-options">
+            <button class="bet-btn active" id="btn-high" onclick="selectBet('HIGH')">HIGH (4, 5, 6)</button>
+            <button class="bet-btn" id="btn-low" onclick="selectBet('LOW')">LOW (1, 2, 3)</button>
+        </div>
+
+        <div class="dice-container">
+            <div class="dice" id="dice">1</div>
+        </div>
+
+        <button class="roll-btn" onclick="rollDice()">ROLL DICE</button>
+
+        <div id="result-msg"></div>
+    </div>
+
+    <script>
+        // Telegram WebApp එක Initialize කිරීම
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Screen එක full size කරන්න
+
+        let currentBalance = 100.00;
+        let selectedBet = 'HIGH'; // Default option
+        const betAmount = 5.00;
+
+        function selectBet(type) {
+            selectedBet = type;
+            document.getElementById('btn-high').classList.toggle('active', type === 'HIGH');
+            document.getElementById('btn-low').classList.toggle('active', type === 'LOW');
+        }
+
+        function rollDice() {
+            if (currentBalance < betAmount) {
+                document.getElementById('result-msg').innerHTML = "<span class='lose'>ප්‍රමාණවත් මුදලක් නොමැත!</span>";
+                return;
+            }
+
+            const diceElement = document.getElementById('dice');
+            const resultMsg = document.getElementById('result-msg');
+            
+            // Roll වෙන ඇනිමේෂන් එක දාන්න
+            diceElement.classList.add('rolling');
+            resultMsg.innerText = "Rolling...";
+
+            setTimeout(() => {
+                // ඇනිමේෂන් එක නවත්තන්න
+                diceElement.classList.remove('rolling');
+                
+                // 1 ත් 6 ත් අතර Random අංකයක් ගැනීම (RNG Logic)
+                const diceResult = Math.floor(Math.random() * 6) + 1;
+                diceElement.innerText = diceResult;
+
+                // දිනුම් පැරදුම් තීරණය කිරීම
+                let isWin = false;
+                if (selectedBet === 'HIGH' && diceResult >= 4) isWin = true;
+                if (selectedBet === 'LOW' && diceResult <= 3) isWin = true;
+
+                if (isWin) {
+                    currentBalance += betAmount;
+                    resultMsg.innerHTML = `<span class='win'>ඔබ දිනුවා! (+${betAmount} USDT)</span>`;
+                    // Telegram එකට Haptic Feedback (Vibration) එකක් යැවීම
+                    if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                } else {
+                    currentBalance -= betAmount;
+                    resultMsg.innerHTML = `<span class='lose'>ඔබ පැරදුණා! (-${betAmount} USDT)</span>`;
+                    if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                }
+
+                // Balance එක Update කිරීම
+                document.getElementById('balance').innerText = currentBalance.toFixed(2);
+                
+            }, 1000); // තත්පර 1ක් රෝල් වෙන්න දෙන්න
+        }
+    </script>
+</body>
+</html>
